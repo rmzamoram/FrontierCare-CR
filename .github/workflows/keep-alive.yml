@@ -1,0 +1,23 @@
+name: Mantener activo Supabase
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Consultar /api/health
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          if [ -z "$APP_URL" ]; then
+            echo "::error::Falta la variable APP_URL del repositorio."
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 20 --retry 3 --retry-delay 10 "${APP_URL%/}/api/health"
